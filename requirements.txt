@@ -1,0 +1,9 @@
+# Встановлення міграцій
+#1) alembic init alembic
+#2) відкрити alembic.ini та змінити там поле sqlalchemy.url = postgresql+psycopg2://USER:PASSWORD@localhost:5432/DBNAME
+#3) відкрити env.py та
+#from yourapp.models import Base
+#target_metadata = Base.metadata
+
+#alembic revision --autogenerate -m "Added password_hash"
+#alembic upgrade head

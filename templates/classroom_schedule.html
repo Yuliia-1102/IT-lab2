@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Розклад {{ classroom.name }}{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <h1 class="h3 mb-0">
+                <i class="bi bi-calendar-week"></i>
+                Розклад для аудиторії: <strong>{{ classroom.name }}</strong>
+            </h1>
+
+            <!-- Статус біля заголовка -->
+            {% if classroom_status == 'busy' %}
+                <span class="badge bg-danger p-2 fs-6">
+                    <i class="bi bi-x-circle"></i> Зайнята зараз
+                </span>
+
+            {% elif classroom_status == 'soon' %}
+                <span class="badge bg-warning text-dark p-2 fs-6">
+                    <i class="bi bi-hourglass-split"></i> Скоро звільниться
+                </span>
+
+            {% elif classroom_status == 'free' %}
+                <span class="badge bg-success p-2 fs-6">
+                    <i class="bi bi-check-circle"></i> Вільна
+                </span>
+            {% endif %}
+            {% if current_user.id == 1 %}
+                <a href="/add-schedule-items/{{ classroom.id }}" class="btn btn-primary">Доповнити розклад</a>
+            {% endif %}
+        </div>
+
+
+        <a href="/" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+
+    {% for day in sorted_days %}
+    <h3 class="mt-4 mb-2">
+        {{ day }}
+    </h3>
+
+    {% if grouped[day] %}
+        <div class="table-responsive mb-4">
+            <table class="table table-striped table-hover table-bordered align-middle text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col"><i class="bi bi-clock"></i> Початок</th>
+                        <th scope="col"><i class="bi bi-clock-history"></i> Кінець</th>
+                        <th scope="col"><i class="bi bi-journal-bookmark"></i> Предмет</th>
+                        <th scope="col"><i class="bi bi-person-badge"></i> Викладач</th>
+                        <th scope="col"><i class="bi bi-people"></i> Група</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in grouped[day] %}
+                    <tr
+                        {% if item.status == 'busy' %}
+                            class="table-danger"
+                        {% elif item.status == 'soon' %}
+                            class="table-warning"
+                        {% endif %}
+                    >
+                        <td>{{ item.start_time.strftime("%H:%M") }}</td>
+                        <td>{{ item.end_time.strftime("%H:%M") }}</td>
+                        <td>{{ item.subject.name }}</td>
+                        <td>{{ item.teacher.full_name }}</td>
+                        <td>{{ item.group.name }}</td>
+
+                    {% if current_user.id == 1 %}
+                        <td class="text-center">
+                            <!-- Кнопка редагування -->
+                            <a href="/edit-schedule/{{ item.id }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <!-- Кнопка видалення -->
+                            <form action="/delete-schedule/{{ item.id }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Ви впевнені, що хочете видалити цей запис?');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    {% endif %}
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-light border mb-4">
+            <i class="bi bi-info-circle"></i>
+            Пари у цей день відсутні
+        </div>
+    {% endif %}
+{% endfor %}
+
+
+</div>
+{% endblock %}
+

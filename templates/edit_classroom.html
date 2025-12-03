@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %} Відредагувати аудиторію {% endblock %}
+
+{% block body %}
+
+<div class="container mt-5">
+    <div class="col-sm-6 offset-sm-3 p-4"
+         style="background-color: white; border-radius: 10px;">
+
+        <h3 class="mb-4 text-center">Редагування аудиторії "{{ classroom.name }}"</h3>
+
+        <form method="POST">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                <label class="form-label">{{ form.name.label }}</label>
+                {{ form.name(class="form-control") }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">{{ form.type.label }}</label>
+                <select name="type" class="form-select">
+                    <option selected disabled>Оберіть тип</option>
+                    {% for t in types %}
+                        <option
+                            value="{{ t }}"
+                            {% if classroom.type == t %}selected{% endif %}
+                        >
+                            {{ t }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">{{ form.floor.label }}</label>
+                <select name="floor" class="form-select">
+                    <option selected disabled>Оберіть поверх</option>
+                    {% for f in floors %}
+                        <option
+                            value="{{ f }}"
+                            {% if classroom.floor == f %}selected{% endif %}
+                        >
+                            {{ f }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mt-4 text-center">
+                {{ form.submit(class="btn btn-primary px-4") }}
+            </div>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

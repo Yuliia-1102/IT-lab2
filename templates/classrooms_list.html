@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %} Аудиторії {% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1 class="text-center mb-4">
+        <i class="bi bi-door-open"></i> Список аудиторій
+    </h1>
+
+    <div class="row g-4">
+        {% for item in data %}
+        {% set room = item.classroom %}
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+
+                    <!-- Назва аудиторії + індикатор -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-building"></i> {{ room.name }}
+                        </h5>
+
+                        {% if item.status == 'free' %}
+                            <span class="badge bg-success">Вільна</span>
+                        {% elif item.status == 'busy' %}
+                            <span class="badge bg-danger">Зайнята</span>
+                        {% elif item.status == 'soon' %}
+                            <span class="badge bg-warning text-dark">Скоро звільниться</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Тип аудиторії -->
+                    <p class="card-text text-secondary mt-3">
+                        Тип аудиторії:
+                        <strong>
+                            {% if room.type %}
+                                {{ room.type }}
+                            {% else %}
+                                Невідомо
+                            {% endif %}
+                        </strong>
+                    </p>
+
+                    <!-- Поверх -->
+                    <p class="card-text">
+                        <i class="bi bi-layers"></i>
+                        Поверх:
+                        <strong>{{ room.floor if room.floor else "—" }}</strong>
+                    </p>
+
+                    {% if current_user.id == 1 %}
+                        <div style="display: flex; gap: 10px; width: 100%;">
+                            <a href="/edit-classroom/{{ room.id }}" class="btn btn-outline-primary w-100" style="flex: 1;">
+                                <i class="bi bi-pencil-square"></i> Редагувати
+                            </a>
+                            <a href="/delete-classroom/{{ room.id }}" class="btn btn-outline-danger w-100" style="flex: 1;"
+                               onclick="return confirm('Ви впевнені, що хочете видалити аудиторію {{ room.name }}?');">
+                                <i class="bi bi-trash"></i> Видалити
+                            </a>
+                        </div>
+                    {% endif %}
+
+                     <div class="mt-2">
+                        <a href="/classrooms/{{ room.id }}" class="btn btn-outline-dark w-100">
+                            <i class="bi bi-calendar-week"></i> Розклад
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Редагування користувача {{ user.name }}{% endblock %}
+
+{% block body %}
+<div class="container mt-5 d-flex justify-content-center">
+    <div class="card shadow" style="max-width: 500px; width: 100%;">
+        <div class="card-body p-4">
+
+            <h3 class="text-center mb-4">Редагування користувача</h3>
+            <h5 class="text-center text-muted mb-4">{{ user.name }}</h5>
+
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    <label for="role" class="form-label">{{ form.role.label }}</label>
+                    <select id="role" name="role" class="form-select" required>
+                        <option value="">Оберіть роль</option>
+                        <option value="студент" {% if form.role.data == 'студент' %}selected{% endif %}>студент</option>
+                        <option value="викладач" {% if form.role.data == 'викладач' %}selected{% endif %}>викладач</option>
+                    </select>
+                    {% for error in form.role.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3" id="student-group-field" style="display: none;">
+                    <label for="group_name" class="form-label">{{ form.group_name.label }}</label>
+                    <select id="group_name" name="group_name" class="form-select">
+                        <option value="">Оберіть групу</option>
+                        {% for g in groups %}
+                            <option value="{{ g.name }}"
+                                {% if form.group_name.data == g.name %}selected{% endif %}>
+                                {{ g.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% for error in form.group_name.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3" id="teacher-name-field" style="display: none;">
+                    <label for="teacher_name" class="form-label">{{ form.teacher_name.label }}</label>
+                    <select id="teacher_name" name="teacher_name" class="form-select">
+                        <option value="">Оберіть викладача</option>
+                        {% for t in teachers %}
+                            <option value="{{ t.full_name }}"
+                                {% if form.teacher_name.data == t.full_name %}selected{% endif %}>
+                                {{ t.full_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% for error in form.teacher_name.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="submit" class="btn btn-primary w-50">{{ form.submit.label.text }}</button>
+                    <a href="/users" class="btn btn-outline-secondary w-45 ms-2">Скасувати</a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleRoleFields() {
+        const roleSelect = document.getElementById('role');
+        const studentField = document.getElementById('student-group-field');
+        const teacherField = document.getElementById('teacher-name-field');
+
+        if (roleSelect.value === 'студент') {
+            studentField.style.display = 'block';
+            teacherField.style.display = 'none';
+        }
+        else if (roleSelect.value === 'викладач') {
+            studentField.style.display = 'none';
+            teacherField.style.display = 'block';
+        }
+        else {
+            studentField.style.display = 'none';
+            teacherField.style.display = 'none';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        toggleRoleFields();
+        document.getElementById('role').addEventListener('change', toggleRoleFields);
+    });
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %} Викладачі {% endblock %}
+
+{% block body %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-end mb-3">
+        <a href="/teachers" class="btn btn-success">
+            <i class="bi bi-person-plus"></i> Додати викладача
+        </a>
+    </div>
+
+    <table class="table table-striped table-hover table-bordered align-middle text-center">
+        <thead class="table-dark">
+            <tr>
+                <th scope="col">Повне ім'я</th>
+                <th scope="col">Позиція</th>
+                <th scope="col">Дії</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for teacher in teachers %}
+            <tr>
+                <td>{{ teacher.full_name }}</td>
+
+                <td>
+                    {% if teacher.position %}
+                        {{ teacher.position }}
+                    {% else %}
+                        <span class="text-muted">Відсутня</span>
+                    {% endif %}
+                </td>
+
+                <td class="text-center">
+
+                    <!-- Редагувати -->
+                    <a href="/edit-teacher/{{ teacher.id }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+
+                    <!-- Видалити -->
+                    <form action="/delete-teacher/{{ teacher.id }}" method="POST" class="d-inline"
+                          onsubmit="return confirm('Ви впевнені, що хочете видалити цього викладача?');">
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

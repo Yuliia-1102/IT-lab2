@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %} Профіль {% endblock %}
+
+{% block body %}
+
+<div class="container my-5">
+    <div class="row align-items-start">
+
+        <div class="col-md-3 border-end pe-4">
+            <h3 class="text-white">Привіт, <span class="text-capitalize">{{ user.username }}</span></h3>
+            <ul class="list-unstyled mt-3">
+                {% if current_user.id == 1 %}
+                    <li class="d-grid"><a href="/users" class="btn btn-primary">Користувачі</a></li>
+                    <li class="d-grid"><a href="/add-schedule-items" class="btn btn-primary mt-2">Доповнити розклад</a></li>
+                    <li class="d-grid"><a href="/" class="btn btn-primary mt-2">Редагувати розклад / аудиторії</a></li>
+                    <li class="d-grid"><a href="/teachers" class="btn btn-primary mt-2">Викладачі</a></li>
+                    <li class="d-grid"><a href="/" class="btn btn-primary mt-2">Групи</a></li>
+                    <li class="d-grid"><a href="/" class="btn btn-primary mt-2">Предмети</a></li>
+                {% endif %}
+
+                <li class="d-grid"><a href="/change-password/{{ user.id }}" class="btn btn-info mt-2">Змінити пароль</a></li>
+
+                {% if current_user.id != 1 %}
+                    <li class="d-grid"><a href="/" class="btn btn-primary mt-2">Переглянути розклад</a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="col-md-9">
+            <div class="row justify-content-center">
+                <div class="col-md-10 p-4 shadow-lg rounded bg-white">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card p-3 border-0">
+                                <h4 class="text-primary"><i class="bi bi-person-circle"></i> Username: {{ user.username }}</h4>
+                                <p><i class="bi bi-envelope"></i> Пошта: {{ user.email }}</p>
+                                <p><i class="bi bi-calendar-check"></i> Акаунт створено: {{ user.date_joined.strftime('%d.%m.%y') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+{% if current_user.id == 1 %}
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <script>
+        google.charts.load('current', {packages: ['corechart']});
+        google.charts.setOnLoadCallback(drawChart);
+
+        function drawChart() {
+            var data = google.visualization.arrayToDataTable({{ chart_data | tojson }});
+            var options = {
+                width: "50%",
+                height: 500,
+                legend: { position: 'top', maxLines: 4 },
+                isStacked: true,
+                bar: { groupWidth: '70%' },
+                hAxis: {
+                    title: "Аудиторія"
+                },
+                vAxis: {
+                    title: "Кількість занять за тиждень"
+                }
+            };
+
+            var chart = new google.visualization.ColumnChart(
+                document.getElementById('chart_div')
+            );
+            chart.draw(data, options);
+        }
+    </script>
+
+    <div class="container mt-4">
+        <h2 class="text-center mb-4">Завантаженість аудиторій на тиждень</h2>
+        <div id="chart_div"></div>
+    </div>
+{% endif %}
+        <!-- Персональний розклад користувача -->
+    <div class="container mt-5">
+        <h2 class="text-center mb-4">
+
+            {% if user.role == 'студент' %}
+                Розклад для групи: {{ user.group.name }}
+            {% elif user.role == 'викладач' %}
+                Розклад викладача: {{ user.teacher.full_name }}
+            {% endif %}
+
+        </h2>
+
+    {% if current_user.id != 1 %}
+        {% if user_schedule %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-bordered align-middle text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>День</th>
+                            <th>Початок</th>
+                            <th>Кінець</th>
+                            <th>Предмет</th>
+                            {% if role is not none and user.role == "студент"  %}
+                                <th>Викладач</th>
+                            {% endif %}
+                            <th>Група</th>
+                            <th>Аудиторія</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in user_schedule %}
+                        <tr
+                            {% if item.status == 'busy' %}
+                                class="table-danger"
+                            {% elif item.status == 'soon' %}
+                                class="table-warning"
+                            {% endif %}
+                        >
+                            <td>{{ item.day }}</td>
+                            <td>{{ item.start_time.strftime('%H:%M') }}</td>
+                            <td>{{ item.end_time.strftime('%H:%M') }}</td>
+                            <td>{{ item.subject.name }}</td>
+
+                            {% if role is not none and user.role == "студент" %}
+                                <td>{{ item.teacher.full_name }}</td>
+                            {% endif %}
+
+                            <td>
+                                {% if item.group %}
+                                    {{ item.group.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.classroom %}
+                                    {{ item.classroom.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <h2 class="text-center mb-4">Розклад відсутній</h2>
+        {% endif %}
+    </div>
+{% endif %}
+
+</div>
+
+{% endblock %}

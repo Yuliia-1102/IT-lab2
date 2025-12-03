@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Пошук{% endblock %}
+
+{% block body %}
+
+{% if schedule and schedule|length > 0 %}
+    <h3 class="mt-4">
+        Результати для запиту: "{{ search_query }}"
+    </h3>
+
+    <div class="table-responsive mt-3">
+        <table class="table table-striped table-hover table-bordered align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>День</th>
+                    <th>Початок</th>
+                    <th>Кінець</th>
+                    <th>Предмет</th>
+                    <th>Викладач</th>
+                    <th>Група</th>
+                    <th>Аудиторія</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in schedule %}
+                <tr
+                    {% if item.status == 'busy' %}
+                        class="table-danger"
+                    {% elif item.status == 'soon' %}
+                        class="table-warning"
+                    {% endif %}
+                >
+                    <td><strong>{{ item.day }}</strong></td>
+                    <td>{{ item.start_time.strftime('%H:%M') }}</td>
+                    <td>{{ item.end_time.strftime('%H:%M') }}</td>
+                    <td>{{ item.subject.name }}</td>
+                    <td>{{ item.teacher.full_name }}</td>
+                    <td>{{ item.group.name }}</td>
+                    <td>{{ item.classroom.name }}</td>
+
+                {% if current_user.id == 1 %}
+                        <td class="text-center">
+                            <!-- Кнопка редагування -->
+                            <a href="/edit-schedule/{{ item.id }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <!-- Кнопка видалення -->
+                            <form action="/delete-schedule/{{ item.id }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Ви впевнені, що хочете видалити цей запис?');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    {% endif %}
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+{% elif search_query %}
+    <p class="mt-5 fs-4 text-center">
+        Нічого не знайдено за запитом <strong>"{{ search_query }}"</strong>
+    </p>
+{% endif %}
+
+{% endblock %}

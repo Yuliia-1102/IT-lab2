@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %} Користувачі {% endblock %}
+
+{% block body %}
+
+<table class="table table-striped table-hover table-bordered align-middle text-center">
+    <thead class="table-dark">
+        <tr>
+            <th scope="col">Username</th>
+            <th scope="col">Пошта</th>
+            <th scope="col">Дата приєднання</th>
+            <th scope="col">Роль</th>
+
+            {% if role is not none %}
+                <th scope="col">Дані</th>
+            {% endif %}
+
+            <th scope="col">Дії</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for user in users %}
+            {% if user.id != 1 %}
+            <tr>
+               <td>{{ user.username }}</td>
+               <td>{{ user.email }}</td>
+               <td>{{ user.date_joined.strftime("%d/%m/%Y, %H:%M:%S") }}</td>
+
+               <!-- Роль -->
+               <td>{{ user.role if user.role else 'Не призначено' }}</td>
+
+               {% if role is not none %}
+                   <td>
+                       {% if user.role == 'студент' %}
+                           {{ user.group.name if user.group.name else 'Групу не призначено' }}
+                       {% elif user.role == 'викладач' %}
+                           {{ user.teacher.full_name if user.teacher.full_name else 'Імʼя не призначено' }}
+                       {% else %}
+                           —
+                       {% endif %}
+                   </td>
+               {% endif %}
+
+               <td class="text-center">
+                    <!-- Кнопка редагування -->
+                    <a href="/edit-user/{{ user.id }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+
+                    <!-- Кнопка видалення -->
+                    <form action="/delete-user/{{ user.id }}" method="POST" class="d-inline"
+                          onsubmit="return confirm('Ви впевнені, що хочете видалити цього користувача?');">
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+               </td>
+            </tr>
+            {% endif %}
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
