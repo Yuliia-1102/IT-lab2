@@ -281,7 +281,7 @@ def edit_classroom(classroom_id):
         types = sorted({t[0] for t in db.session.query(Classrooms.type).all() if t[0] is not None})
         floors = sorted({f[0] for f in db.session.query(Classrooms.floor).all() if f[0] is not None})
 
-        classroom_to_edit = db.session.query(Classrooms).get(classroom_id)
+        classroom_to_edit = db.session.get(Classrooms, classroom_id)
         old_name = classroom_to_edit.name
         if request.method == "GET":
             form = EditClassroomForm(obj=classroom_to_edit)
@@ -621,7 +621,7 @@ def delete_teacher(teacher_id):
     if current_user.id != 1:
         return redirect('/')
 
-    teacher_obj = db.session.query(Teachers).get(teacher_id)
+    teacher_obj = db.session.get(Teachers, teacher_id)
     schedules = db.session.query(Schedules).filter_by(teacher_id=teacher_obj.id).all()
     for item in schedules:
         db.session.delete(item)
@@ -641,7 +641,7 @@ def edit_teacher(teacher_id):
         flash("У вас немає прав редагувати викладачів.", "danger")
         return redirect('/teachers')
 
-    teacher = db.session.query(Teachers).get(teacher_id)
+    teacher = db.session.get(Teachers, teacher_id)
     if not teacher:
         flash("Викладача не знайдено.", "danger")
         return redirect('/teachers')

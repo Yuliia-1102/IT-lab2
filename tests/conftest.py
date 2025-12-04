@@ -30,23 +30,22 @@ def client(app):
     return app.test_client()
 
 
-@pytest.fixture()
-def login_admin(client, db):
-    from models import Users
-
-    admin = Users(
-        id=1,
-        username="admin",
-        email="admin@example.com",
-        role="admin",
-        password_hash="12345"
-    )
-    db.session.add(admin)
-    db.session.commit()
-
-    # Логінимо адміна саме в client'і
-    with client.session_transaction() as sess:
-        sess['_user_id'] = str(admin.id)
-        sess['_fresh'] = True
-
-    return admin
+# @pytest.fixture()
+# def login_admin(client, db):
+#     from models import Users
+#
+#     admin = Users(
+#         id=1,
+#         username="admin",
+#         email="admin@example.com",
+#         role="admin",
+#         password_hash="12345"
+#     )
+#     db.session.add(admin)
+#     db.session.commit()
+#
+#     with client.session_transaction() as sess:
+#         sess['_user_id'] = str(admin.id)
+#         sess['_fresh'] = True
+#
+#     return admin
