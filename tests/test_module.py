@@ -13,7 +13,7 @@ def no_csrf_app(app):
     return app
 
 
-# однакові паролі -> форма валідна
+# Валідність форми при однакових паролях
 def test_signup_form_valid(app):
     with app.test_request_context():
         form = SignUpForm(
@@ -24,7 +24,7 @@ def test_signup_form_valid(app):
         )
         assert form.validate() is True
 
-
+# Заборона цифр у назві предмету
 def test_schedules_form_block_digits_in_subject(app):
     with app.test_request_context():
         form = SchedulesForm(
@@ -40,6 +40,7 @@ def test_schedules_form_block_digits_in_subject(app):
         assert "Назва предмету не повинна містити цифри." in form.subject_name.errors[0]
 
 
+# Кінець не може бути раніше початку
 def test_schedules_form_end_time_validation(app):
     with app.test_request_context():
         form = SchedulesForm(
@@ -55,6 +56,7 @@ def test_schedules_form_end_time_validation(app):
         assert "Кінцевий час не може бути раніший, ніж початковий" in form.end_time.errors[0]
 
 
+# Форма аудиторії валідна
 def test_edit_classroom_form_valid(app):
     with app.test_request_context():
         form = EditClassroomForm(
@@ -65,6 +67,7 @@ def test_edit_classroom_form_valid(app):
         assert form.validate() is True
 
 
+# Email не може бути порожнім
 def test_email_invalid(app):
     with app.test_request_context():
         form = SignUpForm(
@@ -76,6 +79,7 @@ def test_email_invalid(app):
         assert form.validate() is False
 
 
+# День не може бути None
 def test_schedules_form_empty_day(app):
     with app.test_request_context():
         form = SchedulesForm(
@@ -91,6 +95,7 @@ def test_schedules_form_empty_day(app):
         assert form.day.errors
 
 
+# Порожня аудиторія не може бути
 def test_schedules_form_missing_classroom(app):
     with app.test_request_context():
         form = SchedulesForm(
@@ -106,6 +111,7 @@ def test_schedules_form_missing_classroom(app):
         assert form.classroom_name.errors
 
 
+# Порожнє імʼя викладача не може бути
 def test_teacher_form_missing_full_name(app):
     with app.test_request_context():
         form = TeacherForm(
@@ -116,6 +122,7 @@ def test_teacher_form_missing_full_name(app):
         assert form.full_name.errors
 
 
+# Статус soon, якщо < 10 хв до кінця пари
 def test_get_classroom_status_soon(app):
     from views import get_classroom_status
     from datetime import datetime, timedelta
@@ -134,6 +141,7 @@ def test_get_classroom_status_soon(app):
         assert status == "soon"
 
 
+# Статус busy
 def test_get_classroom_status_busy(app):
     from views import get_classroom_status
     from datetime import datetime, timedelta
@@ -151,7 +159,7 @@ def test_get_classroom_status_busy(app):
         status = get_classroom_status([item])
         assert status == "busy"
 
-
+# Статус free (поза часом пари)
 def test_get_classroom_status_free_outside_time(app):
     from views import get_classroom_status
     from datetime import datetime, time
@@ -173,6 +181,7 @@ def test_get_classroom_status_free_outside_time(app):
         assert status == "free"
 
 
+# Нормалізація рядка
 def test_normalize_strong(app):
     from admin import normalize_strong
 
@@ -180,6 +189,7 @@ def test_normalize_strong(app):
         assert normalize_strong("  ПрИв Іт  ") == "привіт"
 
 
+# Пошук нормалізованого рядка
 def test_find_existing_by_normalized(app, db):
     from admin import find_existing_by_normalized
     from models import Subjects
@@ -195,6 +205,7 @@ def test_find_existing_by_normalized(app, db):
         assert found.name == "Математика"
 
 
+# Видалення аудиторії
 def test_delete_classroom(client, db):
     from models import Classrooms
 
@@ -206,6 +217,7 @@ def test_delete_classroom(client, db):
     assert response.status_code == 200
 
 
+# Видалення кількох користувачів
 def test_delete_users(app, db):
     from models import Users
     from __init__ import db
@@ -228,6 +240,7 @@ def test_delete_users(app, db):
         assert users_after < users_before
 
 
+# Дублювання назви аудиторії
 def test_edit_classroom_duplicate_name(app, db, client):
     client = app.test_client()
     from models import Classrooms, Users
@@ -256,6 +269,7 @@ def test_edit_classroom_duplicate_name(app, db, client):
         assert "уже існує".encode("utf-8") in response.data
 
 
+# Каскадне видалення розкладу
 def test_delete_teacher_deletes_schedule(app, db, client):
     from models import Users, Teachers, Groups, Subjects, Classrooms, Schedules
     from flask_login import login_user
@@ -291,6 +305,7 @@ def test_delete_teacher_deletes_schedule(app, db, client):
         assert "успішно видалено".encode("utf-8") in resp.data
 
 
+# Дубль імені викладача
 def test_edit_teacher_duplicate_name(app, db, client):
     from models import Users, Teachers
     from flask_login import login_user
@@ -314,6 +329,7 @@ def test_edit_teacher_duplicate_name(app, db, client):
         assert "уже існує".encode("utf-8") in resp.data
 
 
+# Успішний логін
 def test_login_success(app, db, client):
     from models import Users
 
@@ -336,6 +352,7 @@ def test_login_success(app, db, client):
     db.session.commit()
 
 
+# Невірний пароль
 def test_login_wrong_password(app, db, client):
     from models import Users
 
