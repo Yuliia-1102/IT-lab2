@@ -371,5 +371,4 @@ def test_login_wrong_password(app, db, client):
     db.session.delete(user)
     db.session.commit()
 
-
 # команда у терміналі pytest -q
